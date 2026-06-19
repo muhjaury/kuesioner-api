@@ -69,8 +69,15 @@ class DataController extends Controller
         // 2. Fetch the specific record using the body-provided UUID
         $data = Data::where('uuid', $validated['uuid'])->firstOrFail();
 
-        // 3. Update the record details
-        $data->update($validated);
+        // 3. Prepare update data - only include fields that are not null (excluding uuid)
+        $updateData = array_filter($validated, function ($value, $key) {
+            return $key !== 'uuid' && $value !== null;
+        }, ARRAY_FILTER_USE_BOTH);
+
+        // 4. Update the record details only with provided fields
+        if (!empty($updateData)) {
+            $data->update($updateData);
+        }
 
         return response()->json([
             'success' => true,
